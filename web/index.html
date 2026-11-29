@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulador de Alocação de Memória</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Topo: título e escolha do roteiro -->
+  <header class="topo">
+    <div class="marca">
+      <div class="logo">▦</div>
+      <div>
+        <h1>Alocação de Memória</h1>
+        <p>Simulação passo a passo: First, Best, Worst e Next Fit</p>
+      </div>
+    </div>
+    <div class="acoes-topo">
+      <select id="exemplos" title="Roteiros de exemplo">
+        <option value="">Exemplos...</option>
+      </select>
+      <label class="botao primario">
+        Abrir roteiro
+        <input type="file" id="arquivo" accept=".cmd,.txt" hidden>
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Lateral: passos do roteiro e editor -->
+    <aside class="cartao roteiro">
+      <div class="cartao-titulo">
+        <h2>Roteiro</h2>
+        <span id="nome-arquivo" class="etiqueta">nenhum</span>
+      </div>
+
+      <div class="abas">
+        <button id="aba-passos" class="aba">Passos</button>
+        <button id="aba-editor" class="aba ativa">Editar</button>
+      </div>
+
+      <!-- Aba Passos -->
+      <div id="painel-passos" hidden>
+        <label class="trocar">
+          Algoritmo dos alloc
+          <select id="trocar-alg" disabled>
+            <option value="">como no roteiro</option>
+            <option value="first">First Fit</option>
+            <option value="best">Best Fit</option>
+            <option value="worst">Worst Fit</option>
+            <option value="next">Next Fit</option>
+          </select>
+        </label>
+        <ol id="lista-passos"></ol>
+      </div>
+
+      <!-- Aba Editar -->
+      <div id="painel-editor">
+        <textarea id="editor" spellcheck="false" placeholder="# um comando por linha&#10;init 32&#10;alloc 8 first&#10;alloc 8 best&#10;freeid 1&#10;alloc 4 next&#10;defrag opt"></textarea>
+        <p id="erro-editor" class="erro-editor"></p>
+        <div class="acoes-editor">
+          <button id="btn-executar" class="primario" title="Ctrl+Enter">Executar roteiro</button>
+          <button id="btn-baixar" title="Baixar o roteiro como arquivo">Salvar .cmd</button>
+        </div>
+        <p class="dica">Digite um comando por linha (init, alloc, freeid, freeaddr, defrag). Linhas com # são comentários. Também é possível abrir um arquivo, arrastá-lo para a página ou escolher um exemplo.</p>
+      </div>
+    </aside>
+
+    <section class="conteudo">
+      <!-- Controles -->
+      <div class="cartao controles">
+        <div class="passo-info">
+          <span id="passo" class="passo">Passo 0 de 0</span>
+          <code id="comando-atual">nenhum comando</code>
+        </div>
+        <div class="botoes">
+          <button id="btn-reiniciar" title="Reiniciar (R)">⟲ Reiniciar</button>
+          <button id="btn-voltar" title="Voltar (seta esquerda)">◀ Voltar</button>
+          <button id="btn-play" class="primario" title="Reproduzir / Pausar (espaço)">▶ Reproduzir</button>
+          <button id="btn-avancar" title="Avançar (seta direita)">Avançar ▶</button>
+        </div>
+        <label class="intervalo">
+          Intervalo
+          <input id="intervalo" type="text" value="1" inputmode="decimal">
+          <span>s</span>
+        </label>
+      </div>
+
+      <div id="mensagem" class="mensagem neutra">Digite um roteiro no editor ou abra um arquivo para começar.</div>
+
+      <!-- Mapas da memória -->
+      <div class="cartao">
+        <div class="cartao-titulo">
+          <h3>Antes do passo</h3>
+          <span class="sub">buracos examinados pelo algoritmo e bloco liberado aparecem aqui</span>
+        </div>
+        <div id="mapa-antes" class="mapa pequeno"></div>
+
+        <div class="cartao-titulo espaco-topo">
+          <h3>Memória após o passo</h3>
+        </div>
+        <div id="mapa-depois" class="mapa"></div>
+
+        <div class="legenda">
+          <span><i class="amostra bloco"></i>bloco alocado</span>
+          <span><i class="amostra buraco"></i>buraco livre</span>
+          <span><i class="amostra examinado"></i>buraco examinado</span>
+          <span><i class="amostra escolhido"></i>buraco escolhido / bloco novo</span>
+          <span><i class="amostra liberado"></i>liberado / unido</span>
+          <span><i class="amostra movido"></i>movido pelo defrag</span>
+          <span><i class="amostra seta">▼</i>ponteiro da última alocação</span>
+        </div>
+      </div>
+
+      <div class="grade">
+        <div class="cartao">
+          <div class="cartao-titulo"><h3>Estatísticas</h3></div>
+          <div id="stats" class="stats"></div>
+        </div>
+        <div class="cartao">
+          <div class="cartao-titulo"><h3>Blocos ativos</h3></div>
+          <div id="blocos"></div>
+        </div>
+      </div>
+
+      <div class="cartao">
+        <div class="cartao-titulo"><h3>O que aconteceu neste passo</h3></div>
+        <div id="detalhes" class="detalhes"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="soltar" class="soltar">Solte o arquivo de roteiro aqui</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
