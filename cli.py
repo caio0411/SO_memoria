@@ -5,6 +5,7 @@ Uso:
     python cli.py roteiro.cmd   executa um roteiro
 """
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -55,14 +56,18 @@ def texto_blocos():
 
 def texto_stats():
     s = memoria.stats()
-    return '\n'.join([
+    linhas = [
         '== Estatísticas ==',
         f'Tamanho total: {s["total"]} bytes',
         f'Ocupado: {s["ocupado"]} bytes | Livre: {s["livre"]} bytes',
         f'Buracos (fragmentação externa): {s["buracos"]}',
         f'Maior buraco livre: {s["maior_buraco"]} bytes',
         f'Uso efetivo: {s["uso"]:.2f}%',
-    ])
+    ]
+    if memoria.regiao is not None:
+        linhas.append(f'Modo de páginas: {memoria.paginas} | '
+                      f'Huge Pages: {memoria.regiao.bytes_huge() // 1024} KiB')
+    return '\n'.join(linhas)
 
 
 def processar(linha):
@@ -103,8 +108,22 @@ def modo_interativo():
         print(AJUDA if cmd in ('ajuda', 'help') else processar(linha))
 
 
+def main():
+    global memoria
+    parser = argparse.ArgumentParser(description='Simulador de alocação de memória')
+    parser.add_argument('roteiro', nargs='?', help='arquivo de comandos para executar')
+    parser.add_argument('--paginas', choices=('normal', 'huge'),
+                        help='usa memória real no Linux, com páginas comuns ou Huge Pages')
+    args = parser.parse_args()
+    memoria = Memoria(paginas=args.paginas)
+    try:
+        if args.roteiro:
+            executar_roteiro(args.roteiro)
+        else:
+            modo_interativo()
+    finally:
+        memoria.fechar()
+
+
 if __name__ == '__main__':
-    if len(sys.argv) > 1:
-        executar_roteiro(sys.argv[1])
-    else:
-        modo_interativo()
+    main()

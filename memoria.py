@@ -6,6 +6,8 @@ Usado pela CLI (cli.py) e pela simulação visual (visual.py).
 from dataclasses import dataclass, asdict
 from typing import Optional
 
+from regiao import RegiaoMapeada
+
 ALGORITMOS = {
     'first': 'First Fit',
     'best': 'Best Fit',
@@ -36,12 +38,14 @@ class Bloco:
 
 
 class Memoria:
-    def __init__(self):
+    def __init__(self, paginas=None):
         self.iniciada = False
         self.tamanho = 0
         self.blocos = []      # sempre ordenados por endereço e cobrindo toda a memória
         self.proximo_id = 1
         self.ponteiro = 0     # Next Fit: endereço logo após o último bloco alocado
+        self.paginas = paginas       # None mantém a simulação apenas por metadados
+        self.regiao = None
 
     # ---------- consultas ----------
 
@@ -67,12 +71,24 @@ class Memoria:
     # ---------- operações ----------
 
     def init(self, tamanho):
+        if self.paginas is not None:
+            try:
+                regiao = RegiaoMapeada(tamanho, self.paginas)
+            except (OSError, RuntimeError, OverflowError, ValueError) as exc:
+                return {'ok': False, 'tipo': 'erro', 'mensagem': f'Erro ao mapear a memória: {exc}'}
+            self.fechar()
+            self.regiao = regiao
         self.iniciada = True
         self.tamanho = tamanho
         self.blocos = [Bloco(0, tamanho)]
         self.proximo_id = 1
         self.ponteiro = 0
         return {'ok': True, 'tipo': 'init', 'mensagem': f'Memória iniciada com {tamanho} bytes'}
+
+    def fechar(self):
+        if self.regiao is not None:
+            self.regiao.fechar()
+            self.regiao = None
 
     def alloc(self, tamanho, alg):
         buracos = self.buracos()
@@ -217,6 +233,16 @@ class Memoria:
             for b, novo in zip(blocos, novos) if novo != b.inicio
         ]
 
+        if self.regiao is not None:
+            # Os primeiros k blocos vão para a esquerda e os demais para a direita.
+            # Cada grupo começa pela extremidade para preservar as origens ainda em uso.
+            for mov in movidos:
+                if mov['para'] < mov['de']:
+                    self.regiao.mover(mov['para'], mov['de'], mov['tamanho'])
+            for mov in reversed(movidos):
+                if mov['para'] > mov['de']:
+                    self.regiao.mover(mov['para'], mov['de'], mov['tamanho'])
+
         # Nova lista: k blocos, buraco único (se houver espaço livre) e os demais blocos
         lista = [Bloco(novo, b.tamanho, b.id) for b, novo in zip(blocos, novos)]
         livre = self.tamanho - total_usado
@@ -247,6 +273,8 @@ class Memoria:
         }
 
     def restaurar(self, estado):
+        if self.paginas is not None:
+            raise RuntimeError('O histórico visual guarda metadados, sem cópia dos bytes mapeados.')
         self.iniciada = estado['iniciada']
         self.tamanho = estado['tamanho']
         self.blocos = [Bloco(**b) for b in estado['blocos']]
