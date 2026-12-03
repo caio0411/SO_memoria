@@ -14,6 +14,8 @@ Todo o simulador é escrito em Python e tem duas formas de uso, que compartilham
 
 Não há bibliotecas para instalar: só a biblioteca padrão do Python é usada.
 
+O trabalho prático de Huge Pages usa o mesmo simulador, com dois modos de mapeamento no Linux. Veja o [enunciado e a adaptação](HUGE_PAGES.md) e o [guia para executar e comparar os testes](TESTE_HUGE_PAGES.md).
+
 ## Estrutura
 
 ```

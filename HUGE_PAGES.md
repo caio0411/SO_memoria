@@ -8,7 +8,7 @@ Adaptar o simulador de alocação de memória do Trabalho 2 teórico (`SO_memori
 
 O simulador atual representa a memória com uma lista de blocos. Cada bloco guarda o endereço inicial, o tamanho e o identificador da alocação. Por exemplo, `init 64` registra um intervalo livre de 64 bytes na simulação. [Código do simulador](memoria.py)
 
-A adaptação proposta mantém as políticas First Fit, Best Fit, Worst Fit e Next Fit e acrescenta uma região de memória real. O endereço inicial de cada bloco passa a servir como posição nessa região, onde o teste poderá ler e escrever dados. A região terá dois modos de mapeamento, com páginas comuns ou com Huge Pages. O tamanho da página é uma característica do mapeamento feito pelo sistema operacional. O simulador continua decidindo o tamanho e a posição dos blocos.
+A adaptação mantém as políticas First Fit, Best Fit, Worst Fit e Next Fit e acrescenta uma região de memória real. O endereço inicial de cada bloco serve como posição nessa região, onde o teste lê e escreve dados. A região tem dois modos de mapeamento, com páginas comuns ou com Huge Pages. O tamanho da página é uma característica do mapeamento feito pelo sistema operacional. O simulador continua decidindo o tamanho e a posição dos blocos. [Mapeamento](regiao.py) · [Guia de teste](TESTE_HUGE_PAGES.md)
 
 Huge Pages são páginas maiores que as páginas comuns do sistema. Em Linux x86, tamanhos típicos são 4 KiB para uma página comum e 2 MiB para uma Huge Page. Uma página maior permite que uma entrada do TLB, o cache de traduções de endereços da CPU, cubra uma região maior. Isso pode reduzir o custo de acessar regiões grandes de memória. [Documentação do kernel Linux](https://docs.kernel.org/admin-guide/mm/hugetlbpage.html)
 
